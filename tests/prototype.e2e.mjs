@@ -10,7 +10,7 @@ const errors = [];
 let passed = 0;
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); passed++; console.log('  ✓', msg); };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 async function run(name, viewport, fn) {
   const ctx = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await ctx.newPage();
@@ -106,10 +106,10 @@ await run('desktop', { width: 1440, height: 900 }, async (page) => {
   await shot(page, '04-notifications');
 
   // admin
-  await page.goto(BASE + '/#/admin'); await page.waitForSelector('[data-urole]');
+  await page.goto(BASE + '/#/admin'); await page.click('[data-adtab=customers]'); await page.waitForSelector('[data-urole]');
   check((await page.locator('tbody tr').count()) >= 5, 'admin lists users');
   await page.locator('tr', { hasText: 'qa@exemplo.com' }).locator('[data-active]').click();
-  check(await page.locator('tr', { hasText: 'qa@exemplo.com' }).locator('text=Inativo').isVisible(), 'admin deactivates user');
+  check(await page.locator('tr', { hasText: 'qa@exemplo.com' }).locator('text=Bloqueado').isVisible(), 'admin blocks user');
   await page.locator('tr', { hasText: 'qa@exemplo.com' }).locator('[data-active]').click();
 
   // dark theme
