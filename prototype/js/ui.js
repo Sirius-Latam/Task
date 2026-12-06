@@ -44,8 +44,8 @@ export const logoMark = () => `<span class="brand-mark"><svg viewBox="0 0 24 24"
 export function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 export const initials = (name) => (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 export const avatar = (u, cls = '') => u ? `<span class="avatar ${cls}" style="background:${esc(u.color)}" title="${esc(u.name)}">${esc(initials(u.name))}</span>` : `<span class="avatar ${cls}" style="background:var(--border-strong)" title="Sem responsável">–</span>`;
-export const fmtDate = (iso) => iso ? new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '—';
-export const fmtDateTime = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+export const fmtDate = (iso) => iso ? new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString(document.documentElement.lang || 'pt-BR', { day: '2-digit', month: 'short' }) : '—';
+export const fmtDateTime = (iso) => new Date(iso).toLocaleString(document.documentElement.lang || 'pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 export const fmtSize = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
 
 // ---------- Toast ----------

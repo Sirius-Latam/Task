@@ -2,6 +2,11 @@
 // TaskOne prototype — router + screens
 // =========================================================
 import * as S from './store.js';
+import * as Bl from './billing.js';
+import * as I18N from './i18n.js';
+import { t } from './i18n.js';
+import { Account } from './account.js';
+import { AdminPanel } from './adminpanel.js';
 import { icon, logoMark, esc, avatar, fmtDate, fmtDateTime, fmtSize, toast, modal, confirmDialog, columnChart, segmentedBar, bindChartTips } from './ui.js';
 
 const app = document.getElementById('app');
@@ -26,22 +31,29 @@ const routes = {
   team: { title: 'Equipe', icon: 'users', render: Team },
   notifications: { title: 'Notificações', icon: 'bell', render: Notifications },
   settings: { title: 'Configurações', icon: 'settings', render: Settings },
-  admin: { title: 'Administração', icon: 'shield', render: Admin, admin: true },
+  account: { title: 'Minha conta', icon: 'user', render: (v, u) => Account(v, u, ctx) },
+  admin: { title: 'Administração', icon: 'shield', render: (v, u) => AdminPanel(v, u, ctx), admin: true },
 };
+const ctx = { state, render: () => render() };
 function parseHash() { const [path, query] = location.hash.replace(/^#\/?/, '').split('?'); return { path: path || 'dashboard', params: new URLSearchParams(query || '') }; }
 export function go(path) { location.hash = '#/' + path; }
 window.addEventListener('hashchange', render);
 S.onChange((src) => { if (src === 'remote') { render(); toast('Alterações sincronizadas de outro dispositivo'); } });
 
 function render() {
-  applyTheme();
   const u = S.currentUser();
+  // Language: user preference (saved on the account) → device choice → platform default.
+  const want = u ? (S.getDb().prefs[u.id]?.lang || localStorage.getItem('taskone.lang') || Bl.getBilling().settings.defaultLang) : (localStorage.getItem('taskone.lang') || Bl.getBilling().settings.defaultLang);
+  if (want !== I18N.getLang()) I18N.setLang(want);
+  if (u && !S.getDb().prefs[u.id]?.lang) S.getDb().prefs[u.id] = { ...S.getPrefs(u), lang: want };
+  applyTheme();
   const { path, params } = parseHash();
-  if (!u) return Auth(params);
+  if (!u) { Auth(params); I18N.translateDom(app); return; }
   if (path === 'login') return go('dashboard');
   const route = routes[path] || routes.dashboard;
   if (path.startsWith('tasks') && params.get('project')) state.filters.project = params.get('project');
   Shell(u, path in routes ? path : 'dashboard', route);
+  I18N.translateDom(app);
 }
 
 // ---------------- Shell ----------------
@@ -63,6 +75,7 @@ function Shell(u, path, route) {
         <div class="nav-label">Projetos</div>
         ${projs.slice(0, 6).map((p) => `<a class="proj-link" href="#/tasks?project=${p.id}"><span class="proj-dot" style="background:${esc(p.color)}"></span><span class="truncate">${esc(p.name)}</span></a>`).join('')}
         <div class="nav-label">Conta</div>
+        ${navItem('account', 'Minha conta', 'user')}
         ${navItem('settings', 'Configurações', 'settings')}
         ${u.role === 'admin' ? navItem('admin', 'Administração', 'shield') : ''}
       </nav>
@@ -75,14 +88,15 @@ function Shell(u, path, route) {
     <div class="main">
       <header class="topbar">
         <div class="mobile-brand brand">${logoMark()}</div>
-        <h1 class="hide-mobile" style="font-size:var(--fs-lg)">${route.title}</h1>
-        <div class="mobile-brand grow" style="font-weight:600">${route.title}</div>
+        <h1 class="hide-mobile" style="font-size:var(--fs-lg)">${t(route.title)}</h1>
+        <div class="mobile-brand grow" style="font-weight:600">${t(route.title)}</div>
         <div class="grow hide-mobile"></div>
         <div class="search input-icon">${icon('search')}<input class="input" id="globalSearch" placeholder="Buscar tarefas…" value="${esc(state.filters.q)}" aria-label="Buscar tarefas"></div>
+        ${I18N.langSelect('topLang', 'select lang-select')}
         <button class="icon-btn" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
         <a class="icon-btn" href="#/notifications" aria-label="Notificações">${icon('bell')}${unread ? `<span class="count-dot">${unread}</span>` : ''}</a>
         <button class="btn btn-primary desk-only" id="newTaskTop">${icon('plus', 'icon-sm')} Nova tarefa</button>
-        <a class="mobile-brand" href="#/settings" aria-label="Perfil">${avatar(u)}</a>
+        <a class="mobile-brand" href="#/account" aria-label="Perfil">${avatar(u)}</a>
       </header>
       <main class="content" id="view"></main>
     </div>
@@ -91,10 +105,11 @@ function Shell(u, path, route) {
       <a href="#/tasks" class="${path === 'tasks' ? 'active' : ''}">${icon('checkSquare')}Tarefas</a>
       <a href="#/tasks" id="fab" aria-label="Nova tarefa"><span class="fab">${icon('plus')}</span></a>
       <a href="#/projects" class="${path === 'projects' ? 'active' : ''}">${icon('folder')}Projetos</a>
-      <a href="#/${u.role === 'admin' ? 'admin' : 'team'}" class="${['team', 'admin', 'settings'].includes(path) ? 'active' : ''}">${icon(u.role === 'admin' ? 'shield' : 'users')}${u.role === 'admin' ? 'Admin' : 'Equipe'}</a>
+      <a href="#/${u.role === 'admin' ? 'admin' : 'team'}" class="${['team', 'admin', 'settings', 'account'].includes(path) ? 'active' : ''}">${icon(u.role === 'admin' ? 'shield' : 'users')}${u.role === 'admin' ? 'Admin' : 'Equipe'}</a>
     </nav>
   </div>`;
   document.getElementById('logoutBtn').onclick = () => { S.logout(); go('login'); render(); };
+  document.getElementById('topLang').onchange = (e) => { S.setPrefs(u, { lang: e.target.value }); I18N.setLang(e.target.value); render(); };
   document.getElementById('themeToggle').onclick = () => { const dark = document.documentElement.dataset.theme === 'dark'; S.setPrefs(u, { theme: dark ? 'light' : 'dark' }); render(); };
   document.getElementById('newTaskTop').onclick = () => taskModal(u);
   document.getElementById('fab').onclick = (e) => { e.preventDefault(); taskModal(u); };
@@ -102,7 +117,7 @@ function Shell(u, path, route) {
   const gs = document.getElementById('globalSearch');
   gs.addEventListener('keydown', (e) => { if (e.key === 'Enter') { state.filters.q = gs.value; if (path !== 'tasks') go('tasks'); else render(); } });
   const view = document.getElementById('view');
-  if (route.admin && u.role !== 'admin') { view.innerHTML = Forbidden(); return; }
+  if (route.admin && (u.role !== 'admin' || !Bl.permsOf(u).length)) { view.innerHTML = Forbidden(); return; }
   route.render(view, u);
   bindChartTips(view);
 }
@@ -164,13 +179,14 @@ function Auth() {
     </section>
     <section class="auth-form-wrap">
       <form class="auth-form" novalidate>
-        <div class="brand" style="margin-bottom:8px">${logoMark()} TaskOne</div>
+        <div class="row between" style="margin-bottom:8px"><div class="brand">${logoMark()} TaskOne</div>${I18N.langSelect('authLang', 'select lang-select')}</div>
         ${forms[m]}
       </form>
     </section>
   </div>`;
   const f = app.querySelector('form'); const err = f.querySelector('#err');
   const val = (id) => f.querySelector('#' + id)?.value || '';
+  f.querySelector('#authLang').onchange = (e) => { I18N.setLang(e.target.value); render(); };
   f.querySelectorAll('[data-mode]').forEach((a) => a.onclick = (e) => { e.preventDefault(); state.authMode = a.dataset.mode; render(); });
   f.querySelectorAll('[data-demo]').forEach((b) => b.onclick = () => { S.login(b.dataset.demo, 'demo123'); state.authMode = 'login'; go('dashboard'); render(); });
   if (m === 'reset' && state.resetCode) f.querySelector('#codeBox').innerHTML = `<b>Simulação de e-mail:</b> seu código é <code style="font-size:1rem">${esc(state.resetCode)}</code> (válido por 15 min).`;
@@ -196,7 +212,7 @@ function Dashboard(view, u) {
   const overdue = tasks.filter(S.isOverdue);
   const dueWeek = open.filter((t) => { const d = S.daysUntil(t); return d !== null && d >= 0 && d <= 7; });
   const rate = tasks.length ? Math.round((done.length / tasks.length) * 100) : 0;
-  const days = [...Array(7)].map((_, i) => { const d = S.today0(); d.setDate(d.getDate() - (6 - i)); const k = d.toISOString().slice(0, 10); return { label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), value: done.filter((t) => t.completedAt === k).length }; });
+  const days = [...Array(7)].map((_, i) => { const d = S.today0(); d.setDate(d.getDate() - (6 - i)); const k = d.toISOString().slice(0, 10); return { label: d.toLocaleDateString(I18N.intlLocale(), { weekday: 'short' }).replace('.', ''), value: done.filter((t) => t.completedAt === k).length }; });
   const byStatus = S.STATUS.map((s, i) => ({ label: s.label, value: tasks.filter((t) => t.status === s.id).length, color: `var(--series-${i + 1})` }));
   const upcoming = open.filter((t) => t.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 6);
   const hello = new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite';
@@ -459,7 +475,7 @@ function Notifications(view, u) {
 // =========================================================
 function Settings(view, u) {
   const prefs = S.getPrefs(u); const sync = S.getDb().sync; const tab = state.settingsTab;
-  const tabs = [['profile', 'Perfil'], ['appearance', 'Aparência'], ['notifs', 'Notificações'], ['security', 'Segurança'], ['sync', 'Dispositivos']];
+  const tabs = [['profile', 'Perfil'], ['appearance', 'Aparência'], ['language', 'Idioma'], ['notifs', 'Notificações'], ['security', 'Segurança'], ['sync', 'Dispositivos']];
   const panes = {
     profile: `<div class="card stack" style="max-width:560px"><div class="row" style="gap:16px">${avatar(u, 'avatar-lg')}<div><div style="font-weight:600">${esc(u.name)}</div><div class="small muted">${u.role === 'admin' ? 'Administrador' : 'Usuário'} · desde ${fmtDate(u.createdAt)}</div></div></div>
       <form class="stack" id="prof"><div class="field"><label for="sn">Nome</label><input class="input" id="sn" value="${esc(u.name)}"></div>
@@ -468,6 +484,7 @@ function Settings(view, u) {
     appearance: `<div class="card stack" style="max-width:560px"><div class="card-title">Tema</div><div class="theme-opts">
       ${[['light', 'Claro', 'pv-light'], ['dark', 'Escuro', 'pv-dark'], ['system', 'Sistema', 'pv-system']].map(([v, l, c]) => `<button class="theme-opt ${prefs.theme === v ? 'active' : ''}" data-theme-opt="${v}"><div class="pv ${c}"><i style="width:30%"></i><i style="flex:1"></i></div>${l}</button>`).join('')}</div>
       <p class="xs muted">A preferência é salva na sua conta e aplicada em todos os dispositivos.</p></div>`,
+    language: `<div class="card stack" style="max-width:560px"><div class="card-title">${t('Idioma')}</div>${I18N.langSelect('setLang')}<p class="xs muted">${t('A preferência é salva na sua conta e aplicada em todos os dispositivos.')}</p></div>`,
     notifs: `<div class="card stack" style="max-width:560px"><div class="card-title">Alertas de vencimento</div>
       <div class="field"><label for="nd">Avisar com antecedência de</label><select class="select" id="nd">${[1, 2, 3, 7].map((d) => `<option value="${d}" ${prefs.notifyDays === d ? 'selected' : ''}>${d} dia(s)</option>`).join('')}</select></div>
       <label class="checkbox"><input type="checkbox" id="np" ${prefs.pushNotif ? 'checked' : ''}> Notificações push (Android/iOS)</label>
@@ -487,6 +504,7 @@ function Settings(view, u) {
   const $ = (id) => view.querySelector('#' + id);
   $('prof')?.addEventListener('submit', (e) => { e.preventDefault(); try { S.updateProfile(u, { name: $('sn').value, email: $('se').value }); toast('Perfil atualizado'); render(); } catch (ex) { $('serr').textContent = ex.message; } });
   view.querySelectorAll('[data-theme-opt]').forEach((b) => b.onclick = () => { S.setPrefs(u, { theme: b.dataset.themeOpt }); render(); });
+  $('setLang')?.addEventListener('change', (e) => { S.setPrefs(u, { lang: e.target.value }); I18N.setLang(e.target.value); toast(t('Preferência salva')); render(); });
   $('nd')?.addEventListener('change', (e) => { S.setPrefs(u, { notifyDays: +e.target.value }); toast('Preferência salva'); });
   $('np')?.addEventListener('change', (e) => S.setPrefs(u, { pushNotif: e.target.checked }));
   $('ne')?.addEventListener('change', (e) => S.setPrefs(u, { emailNotif: e.target.checked }));
@@ -495,28 +513,10 @@ function Settings(view, u) {
   $('resetDemo')?.addEventListener('click', async () => { if (await confirmDialog('Restaurar demonstração', 'Todos os dados locais do protótipo serão apagados e recriados.', 'Restaurar')) { S.resetDemo(); state.authMode = 'login'; go('login'); render(); } });
 }
 
-// =========================================================
-// Tela 08 — Administração (gerenciar usuários)
-// =========================================================
-function Admin(view, u) {
-  const db = S.getDb(); const q = (state.adminQ || '').toLowerCase();
-  const users = db.users.filter((x) => !q || x.name.toLowerCase().includes(q) || x.email.includes(q));
-  const stat = (l, v) => `<div class="card stat"><span class="stat-label">${l}</span><span class="stat-value">${v}</span></div>`;
-  view.innerHTML = `<div class="page-head"><div><h1>Administração</h1><p>Gerencie contas, papéis e acesso à plataforma.</p></div></div>
-    <div class="kpis">${stat('Usuários', db.users.length)}${stat('Ativos', db.users.filter((x) => x.active).length)}${stat('Administradores', db.users.filter((x) => x.role === 'admin').length)}${stat('Projetos', db.projects.length)}</div>
-    <div class="card"><div class="card-header"><div class="card-title">Usuários</div><div class="input-icon" style="max-width:280px;flex:1">${icon('search')}<input class="input" id="aq" placeholder="Buscar usuário" value="${esc(state.adminQ || '')}" style="height:36px"></div></div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Usuário</th><th class="hide-mobile">Criado em</th><th class="hide-mobile">Projetos</th><th>Papel</th><th>Status</th><th></th></tr></thead><tbody>
-      ${users.map((x) => `<tr><td><div class="row">${avatar(x)}<div style="min-width:0"><div style="font-weight:500" class="truncate">${esc(x.name)}</div><div class="xs muted truncate">${esc(x.email)}</div></div></div></td>
-        <td class="hide-mobile">${fmtDate(x.createdAt)}</td><td class="hide-mobile">${db.projects.filter((p) => p.members.some((m) => m.userId === x.id)).length}</td>
-        <td><select class="select" style="height:34px;width:auto" data-urole="${x.id}" ${x.id === u.id ? 'disabled' : ''}><option value="user" ${x.role === 'user' ? 'selected' : ''}>Usuário</option><option value="admin" ${x.role === 'admin' ? 'selected' : ''}>Admin</option></select></td>
-        <td>${x.active ? `<span class="badge badge-good">${icon('check', 'icon-sm')} Ativo</span>` : `<span class="badge badge-critical">${icon('lock', 'icon-sm')} Inativo</span>`}</td>
-        <td style="text-align:right;white-space:nowrap">${x.id === u.id ? '<span class="xs muted">você</span>' : `<button class="btn btn-ghost btn-sm" data-active="${x.id}">${x.active ? 'Desativar' : 'Ativar'}</button><button class="icon-btn" data-udel="${x.id}" aria-label="Excluir usuário">${icon('trash', 'icon-sm')}</button>`}</td></tr>`).join('')}
-      </tbody></table></div></div>`;
-  const aq = view.querySelector('#aq'); aq.oninput = () => { state.adminQ = aq.value; render(); const n = document.getElementById('aq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-  view.querySelectorAll('[data-urole]').forEach((s) => s.onchange = () => { try { S.adminUpdateUser(u, s.dataset.urole, { role: s.value }); toast('Papel atualizado'); } catch (ex) { toast(ex.message, 'error'); } render(); });
-  view.querySelectorAll('[data-active]').forEach((b) => b.onclick = () => { const x = S.userById(b.dataset.active); try { S.adminUpdateUser(u, x.id, { active: !x.active }); toast(x.active ? 'Usuário ativado' : 'Usuário desativado'); } catch (ex) { toast(ex.message, 'error'); } render(); });
-  view.querySelectorAll('[data-udel]').forEach((b) => b.onclick = async () => { const x = S.userById(b.dataset.udel); if (await confirmDialog('Excluir usuário', `A conta de ${x.name} será excluída.`)) { try { S.adminDeleteUser(u, x.id); toast('Usuário excluído'); } catch (ex) { toast(ex.message, 'error'); } render(); } });
-}
+// Tela 08 — Administração: see adminpanel.js (users management lives in the "Clientes" tab).
 
 render();
+I18N.observe();
+// "Scheduled job" (daily cron in production): renewals, retries and period ends.
+Bl.runBillingCycle().then((r) => { if (r.renewed + r.failed + r.canceled) render(); }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
