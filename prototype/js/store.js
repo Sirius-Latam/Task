@@ -125,6 +125,7 @@ export function login(email, password) {
 }
 export function logout() { localStorage.removeItem(SESSION_KEY); }
 export function register({ name, email, password }) {
+  if (db.billing && db.billing.settings.allowSignup === false) throw new Error('Novos cadastros estão desativados no momento.');
   email = email.trim().toLowerCase();
   if (!name.trim()) throw new Error('Informe seu nome.');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('E-mail inválido.');

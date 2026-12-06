@@ -29,6 +29,14 @@ export function setAdminPerms(admin, userId, perms) {
   log(admin.id, 'admin.perms', { userId }); S.save();
 }
 
+export function adminSetRole(admin, id, role) {
+  need(admin, 'permissions'); assert(['user', 'admin'].includes(role), 'Papel inválido.');
+  S.adminUpdateUser(admin, id, { role });
+  if (role === 'admin' && !B().adminPerms[id]) B().adminPerms[id] = ['dashboard'];
+  if (role === 'user') delete B().adminPerms[id];
+  log(admin.id, 'admin.perms', { userId: id, role }); S.save();
+}
+
 // ---------------- Clock (simulated, for testing renewals) ----------------
 export const now = () => Date.now() + (B().settings.clockOffsetDays || 0) * day;
 const isoNow = () => new Date(now()).toISOString();

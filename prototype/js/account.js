@@ -144,7 +144,7 @@ export function ticketList(tks, viewer) {
 export function bindTickets(root, viewer, ctx) {
   root.querySelectorAll('[data-tk]').forEach((el) => el.onclick = () => {
     const k = Bl.getBilling().tickets.find((x) => x.id === el.dataset.tk);
-    modal({ title: esc(k.subject), wide: true,
+    modal({ title: k.subject, wide: true,
       body: `<div class="stack">${k.messages.map((m) => `<div class="card" style="padding:12px;${m.by === k.userId ? '' : 'background:var(--surface-2,transparent);border-color:var(--accent)'}"><div class="xs muted">${esc(S.userById(m.by)?.name || '—')} · ${new Date(m.at).toLocaleString(document.documentElement.lang)}</div><div class="small" style="white-space:pre-wrap">${esc(m.text)}</div></div>`).join('')}
         ${k.status === 'closed' ? '' : `<textarea class="textarea" id="tkr" rows="3" placeholder="${t('Escreva uma resposta…')}"></textarea>`}</div>`,
       footer: `<button class="btn btn-secondary" data-close>${t('Fechar')}</button>${k.status === 'closed' ? '' : `<button class="btn btn-ghost" id="tkc">${t('Encerrar')}</button><button class="btn btn-primary" id="tks2">${t('Responder')}</button>`}`,
@@ -180,7 +180,7 @@ function checkout(u, planId, interval, ctx) {
   const pv = changing ? Bl.previewChange(u, planId, interval) : null;
   const def = Bl.methodsOf(u.id).find((m) => m.isDefault);
   const amount = changing ? pv.due : Bl.priceOf(plan, interval);
-  modal({ title: changing ? t('Mudar de plano') : t('Assinar {plan}', { plan: esc(t(plan.name)) }),
+  modal({ title: changing ? t('Mudar de plano') : t('Assinar {plan}', { plan: t(plan.name) }),
     body: `<div class="stack"><div class="row between"><span>${esc(t(plan.name))} · ${intervalLabel(interval)}</span><b>${Bl.money(Bl.priceOf(plan, interval))}</b></div>
       ${changing ? (pv.isUpgrade ? `<div class="row between small"><span class="secondary">${t('Crédito do período atual')}</span><span>− ${Bl.money(pv.credit)}</span></div><div class="row between"><b>${t('Cobrado agora')}</b><b>${Bl.money(pv.due)}</b></div><p class="xs muted">${t('Upgrade imediato com cobrança proporcional.')}</p>`
         : `<p class="small">${t('Downgrade: o novo plano começa em {date}, sem cobrança agora.', { date: fmtD(pv.effective) })}</p>`) : `<div class="row between"><b>${t('Cobrado agora')}</b><b>${Bl.money(amount)}</b></div><p class="xs muted">${t('Renovação automática a cada {p}. Cancele quando quiser.', { p: interval === 'year' ? t('ano') : t('mês') })}</p>`}
