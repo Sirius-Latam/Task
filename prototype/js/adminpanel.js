@@ -20,12 +20,12 @@ export function AdminPanel(view, u, ctx) {
   let tab = ctx.state.adminTab; if (!perms.includes(tab)) tab = tabs[0][0];
   const B = Bl.getBilling();
   const panes = { dashboard, customers, plans, subscriptions, payments, reports, support, notifications, settings, permissions };
-  view.innerHTML = `<div class="page-head"><div><h1>${t('Administração')}</h1><p>${t('Clientes, assinaturas, faturamento e configurações da plataforma.')}</p></div></div>
-    <div class="tabs" role="tablist" style="overflow-x:auto">${tabs.map(([k, l]) => `<button role="tab" class="${tab === k ? 'active' : ''}" data-adtab="${k}">${t(l)}</button>`).join('')}</div>${panes[tab]()}`;
-  view.querySelectorAll('[data-adtab]').forEach((b) => b.onclick = () => { ctx.state.adminTab = b.dataset.adtab; ctx.render(); });
   const $ = (id) => view.querySelector('#' + id);
   const act = (fn, ok) => { try { fn(); if (ok) toast(t(ok)); } catch (ex) { toast(t(ex.message), 'error'); } ctx.render(); };
   const stat = (l, v, foot = '') => `<div class="card stat"><span class="stat-label">${t(l)}</span><span class="stat-value">${v}</span>${foot ? `<span class="stat-foot xs muted">${foot}</span>` : ''}</div>`;
+  view.innerHTML = `<div class="page-head"><div><h1>${t('Administração')}</h1><p>${t('Clientes, assinaturas, faturamento e configurações da plataforma.')}</p></div></div>
+    <div class="tabs" role="tablist" style="overflow-x:auto">${tabs.map(([k, l]) => `<button role="tab" class="${tab === k ? 'active' : ''}" data-adtab="${k}">${t(l)}</button>`).join('')}</div>${panes[tab]()}`;
+  view.querySelectorAll('[data-adtab]').forEach((b) => b.onclick = () => { ctx.state.adminTab = b.dataset.adtab; ctx.render(); });
 
   function dashboard() {
     const m = Bl.metrics(u);
