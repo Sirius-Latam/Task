@@ -151,10 +151,10 @@ Object.assign(core, {
   'Não conseguimos cobrar {amount} do cartão final {last4}. Atualize seu método de pagamento.': 'No pudimos cobrar {amount} a la tarjeta terminada en {last4}. Actualiza tu método de pago.',
   'Tarefas abertas': 'Tareas abiertas', 'Vencem em 7 dias': 'Vencen en 7 días', 'Concluir tarefa': 'Completar tarea', 'Reabrir tarefa': 'Reabrir tarea', 'Criar/editar tarefas': 'Crear/editar tareas', 'Editar/excluir projeto': 'Editar/eliminar proyecto',
   '(já cadastrada) ou um e-mail novo (fica pendente até o cadastro).': '(ya registrada) o un correo nuevo (queda pendiente hasta el registro).', 'Leva menos de um minuto.': 'Toma menos de un minuto.',
-  'Usuários': 'Usuarios', 'Cobrança recusada': 'Cobro rechazado', 'Bom dia': 'Buenos días', 'Boa tarde': 'Buenas tardes', 'Boa noite': 'Buenas noches',
+  'Reunião com o time · 14h': 'Reunión con el equipo · 14 h', 'Enviar relatório semanal': 'Enviar informe semanal', 'Usuários': 'Usuarios', 'Cobrança recusada': 'Cobro rechazado', 'Bom dia': 'Buenos días', 'Boa tarde': 'Buenas tardes', 'Boa noite': 'Buenas noches',
 });
 core.__patterns = {
-  hello: '$1, $2', youHave: 'Tienes $1 tareas abiertas y $2 que vencen esta semana.', ofTotal: 'de $1 en total', xOfY: '$1 de $2 tareas', ratio: '$1/$2 tareas', roleFrom: '$1 · de $2', membersOf: 'Miembros de “$1”',
+  nProjects: '$1 proyectos · propios y compartidos contigo',   hello: '$1, $2', youHave: 'Tienes $1 tareas abiertas y $2 que vencen esta semana.', ofTotal: 'de $1 en total', xOfY: '$1 de $2 tareas', ratio: '$1/$2 tareas', roleFrom: '$1 · de $2', membersOf: 'Miembros de “$1”',
   unread: '$1 no leída(s) · alertas generadas a partir de los plazos (verificación programada diaria a las 08:00 en el producto final)', lastSync: 'Última sincronización: $1. Consejo del prototipo: abre TaskOne en otra pestaña — los cambios aparecen automáticamente, simulando otro dispositivo.',
   overdueDays: '"$1" venció hace $2 día(s).', dueToday: '"$1" vence hoy.', dueInDays: '"$1" vence en $2 día(s).',
   shared: '$1 compartió "$2" contigo ($3).', rate: 'tasa de finalización $1%', lateN: '$1 atrasada(s)',

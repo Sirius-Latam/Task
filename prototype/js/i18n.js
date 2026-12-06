@@ -59,6 +59,7 @@ const PATTERNS = [
   ['projDone', /^(.+): (\d+)\/(\d+) concluídas$/],
   ['nTasks', /^(\d+) tarefas?$/],
   ['nMembers', /^(\d+) membro\(s\)$/],
+  ['nProjects', /^(\d+) projetos · próprios e compartilhados com você$/],
   ['hello', /^(Bom dia|Boa tarde|Boa noite), (.+)$/],
   ['youHave', /^Você tem (\d+) tarefas abertas e (\d+) vencendo nesta semana\.$/],
   ['ofTotal', /^de (\d+) no total$/],

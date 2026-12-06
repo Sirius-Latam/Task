@@ -151,10 +151,10 @@ Object.assign(core, {
   'Não conseguimos cobrar {amount} do cartão final {last4}. Atualize seu método de pagamento.': "We couldn't charge {amount} to the card ending in {last4}. Please update your payment method.",
   'Tarefas abertas': 'Open tasks', 'Vencem em 7 dias': 'Due in 7 days', 'Concluir tarefa': 'Complete task', 'Reabrir tarefa': 'Reopen task', 'Criar/editar tarefas': 'Create/edit tasks', 'Editar/excluir projeto': 'Edit/delete project',
   '(já cadastrada) ou um e-mail novo (fica pendente até o cadastro).': '(already registered) or a new email (stays pending until sign-up).', 'Leva menos de um minuto.': 'Takes less than a minute.',
-  'Usuários': 'Users', 'Cobrança recusada': 'Charge declined', 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening',
+  'Reunião com o time · 14h': 'Team meeting · 2 pm', 'Enviar relatório semanal': 'Send weekly report', 'Usuários': 'Users', 'Cobrança recusada': 'Charge declined', 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening',
 });
 core.__patterns = {
-  hello: '$1, $2', youHave: 'You have $1 open tasks and $2 due this week.', ofTotal: 'of $1 in total', xOfY: '$1 of $2 tasks', ratio: '$1/$2 tasks', roleFrom: '$1 · from $2', membersOf: 'Members of “$1”',
+  nProjects: '$1 projects · your own and shared with you',   hello: '$1, $2', youHave: 'You have $1 open tasks and $2 due this week.', ofTotal: 'of $1 in total', xOfY: '$1 of $2 tasks', ratio: '$1/$2 tasks', roleFrom: '$1 · from $2', membersOf: 'Members of “$1”',
   unread: '$1 unread · alerts generated from due dates (scheduled daily check at 08:00 in the final product)', lastSync: 'Last sync: $1. Prototype tip: open TaskOne in another tab — changes appear automatically, simulating another device.',
   overdueDays: '"$1" was due $2 day(s) ago.', dueToday: '"$1" is due today.', dueInDays: '"$1" is due in $2 day(s).',
   shared: '$1 shared "$2" with you ($3).', rate: 'completion rate $1%', lateN: '$1 overdue',
