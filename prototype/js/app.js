@@ -108,7 +108,7 @@ function Shell(u, path, route) {
       <a href="#/${u.role === 'admin' ? 'admin' : 'team'}" class="${['team', 'admin', 'settings', 'account'].includes(path) ? 'active' : ''}">${icon(u.role === 'admin' ? 'shield' : 'users')}${u.role === 'admin' ? 'Admin' : 'Equipe'}</a>
     </nav>
   </div>`;
-  document.getElementById('logoutBtn').onclick = () => { S.logout(); go('login'); render(); };
+  document.getElementById('logoutBtn').onclick = () => { S.logout(); history.replaceState(null, '', '#/login'); render(); }; // replaceState: no hashchange re-render that would wipe typed credentials
   document.getElementById('topLang').onchange = (e) => { S.setPrefs(u, { lang: e.target.value }); I18N.setLang(e.target.value); render(); };
   document.getElementById('themeToggle').onclick = () => { const dark = document.documentElement.dataset.theme === 'dark'; S.setPrefs(u, { theme: dark ? 'light' : 'dark' }); render(); };
   document.getElementById('newTaskTop').onclick = () => taskModal(u);
@@ -451,16 +451,16 @@ function Team(view, u) {
 // =========================================================
 function Notifications(view, u) {
   const list = S.notifications(u); const unread = list.filter((n) => !n.read);
-  const kinds = { overdue: ['alert', 'critical'], today: ['clock', 'serious'], soon: ['calendar', 'warning'], share: ['share', 'info'] };
+  const kinds = { overdue: ['alert', 'critical'], today: ['clock', 'serious'], soon: ['calendar', 'warning'], share: ['share', 'info'], billing: ['lock', 'info'], broadcast: ['bell', 'info'] };
   view.innerHTML = `
     <div class="page-head"><div><h1>Notificações</h1><p>${unread.length} não lida(s) · alertas gerados a partir dos prazos (verificação agendada diária às 08:00 no produto final)</p></div>
       ${unread.length ? `<button class="btn btn-secondary" id="readAll">${icon('check', 'icon-sm')} Marcar todas como lidas</button>` : ''}</div>
     <div class="card" style="padding:0;overflow:hidden">
-      ${list.map((n) => { const [ic, k] = kinds[n.kind]; return `<div class="notif ${n.read ? '' : 'unread'}">
+      ${list.map((n) => { const [ic, k] = kinds[n.kind] || kinds.broadcast; return `<div class="notif ${n.read ? '' : 'unread'}">
         <span class="notif-icon" style="background:var(--${k}-bg);color:var(--${k})">${icon(ic)}</span>
         <div class="grow"><div class="row between"><b class="small">${esc(n.title)}</b><span class="xs muted">${fmtDate(n.date)}</span></div>
           <p class="small secondary" style="margin-top:2px">${esc(n.text)}</p>
-          <div class="row" style="margin-top:8px">${n.taskId ? `<button class="btn btn-secondary btn-sm" data-open="${n.taskId}" data-id="${n.id}">Abrir tarefa</button>` : `<a class="btn btn-secondary btn-sm" href="#/tasks?project=${n.projectId}">Ver projeto</a>`}
+          <div class="row" style="margin-top:8px">${n.taskId ? `<button class="btn btn-secondary btn-sm" data-open="${n.taskId}" data-id="${n.id}">Abrir tarefa</button>` : n.kind === 'billing' ? `<a class="btn btn-secondary btn-sm" href="#/account">${t('Minha conta')}</a>` : n.kind === 'broadcast' ? '' : `<a class="btn btn-secondary btn-sm" href="#/tasks?project=${n.projectId}">Ver projeto</a>`}
           ${n.read ? '' : `<button class="btn btn-ghost btn-sm" data-read="${n.id}">Marcar como lida</button>`}<button class="btn btn-ghost btn-sm" data-dismiss="${n.id}">Dispensar</button></div></div></div>`; }).join('')
       || `<div class="empty">${icon('bell')}<h3 style="color:var(--text-primary)">Tudo em dia!</h3><p>Nenhuma notificação no momento.</p></div>`}
     </div>`;

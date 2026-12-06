@@ -146,3 +146,11 @@
 .tabs[role="tablist"] { scrollbar-width: none; }
 .tabs[role="tablist"]::-webkit-scrollbar { display: none; }
 @media (max-width: 760px) { .topbar .lang-select { max-width: 92px; } }
+/* tablet: keep the top bar on one line with the language picker */
+@media (min-width: 769px) and (max-width: 1180px) {
+  .topbar .search { flex: 1 1 140px; min-width: 0; max-width: 240px; }
+  .topbar .search .input { width: 100%; }
+  .topbar #newTaskTop { font-size: 0; gap: 0; padding: 0 10px; }
+  .topbar #newTaskTop .icon { width: 18px; height: 18px; }
+  .topbar .lang-select { max-width: 120px; }
+}

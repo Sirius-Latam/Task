@@ -18,7 +18,7 @@ async function run(name, viewport, fn) {
 }
 const shot = async (page, n) => SHOTS && page.screenshot({ path: `${SHOTS}/${n}.png` });
 const fresh = async (page) => { await page.goto(BASE + '/#/login'); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('#email'); };
-const login = async (page, email, pass = 'demo123') => { await page.fill('#email', email); await page.fill('#pass', pass); await page.click('button[type=submit]'); await page.waitForSelector('.sidebar'); };
+const login = async (page, email, pass = 'demo123') => { await page.fill('#email', email); await page.fill('#pass', pass); await page.click('button[type=submit]'); await page.waitForSelector('.sidebar', { timeout: 4000 }).catch(async (e) => { throw new Error('login failed: ' + (await page.innerText('#err').catch(() => '?'))); }); };
 const logout = async (page) => { await page.click('#logoutBtn'); await page.waitForSelector('#email'); };
 const acct = async (page, tab) => { await page.goto(BASE + '/#/account'); await page.click(`[data-atab=${tab}]`); };
 const admin = async (page, tab) => { await page.goto(BASE + '/#/admin'); await page.click(`[data-adtab=${tab}]`); };
@@ -133,7 +133,8 @@ await run('admin', { width: 1440, height: 900 }, async (page) => {
   // renewal job: advance 31 days
   await admin(page, 'settings'); await page.click('[data-clock="31"]'); await page.waitForSelector('.toast');
   check((await toastText(page)).includes('Ciclo executado'), 'scheduled billing cycle renews subscriptions');
-  await logout(page); await login(page, 'bruno@taskone.app');
+  await logout(page);
+  await login(page, 'bruno@taskone.app');
   await page.goto(BASE + '/#/admin'); await page.waitForSelector('[data-adtab]');
   const tabs = await page.locator('[data-adtab]').allInnerTexts();
   check(tabs.length === 1 && tabs[0].includes('Suporte'), 'limited admin sees only permitted tabs');
