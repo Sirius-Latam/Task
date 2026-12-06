@@ -4,6 +4,8 @@
 // tasks, attachments, notifications, sync. Fictional data only.
 // =========================================================
 
+import { t } from './i18n.js';
+
 const KEY = 'taskone.proto.v1';
 const SESSION_KEY = 'taskone.session.v1';
 
@@ -85,13 +87,16 @@ function seed() {
 }
 
 let db = load();
+const migrators = [];
+// Modules (billing…) register migrations so old local data gains new collections.
+export function registerMigration(fn) { migrators.push(fn); if (fn(db)) localStorage.setItem(KEY, JSON.stringify(db)); }
 const listeners = new Set();
 
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) { /* ignore */ }
   const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s;
 }
-function save() {
+export function save() {
   db.sync.lastSync = new Date().toISOString();
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch (e) { throw new Error('Armazenamento local cheio. Remova anexos grandes.'); }
@@ -99,7 +104,7 @@ function save() {
 }
 export const onChange = (fn) => listeners.add(fn);
 export const getDb = () => db;
-export function resetDemo() { db = seed(); localStorage.setItem(KEY, JSON.stringify(db)); localStorage.removeItem(SESSION_KEY); }
+export function resetDemo() { db = seed(); migrators.forEach((fn) => fn(db)); localStorage.setItem(KEY, JSON.stringify(db)); localStorage.removeItem(SESSION_KEY); }
 
 // Cross-tab "sync" simulation: another tab writing = another device.
 window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { db = JSON.parse(e.newValue); listeners.forEach((fn) => fn('remote')); } });
@@ -256,11 +261,15 @@ export function setMemberRole(u, projectId, userId, role) { const p = projectByI
 export function removeMember(u, projectId, userId) { const p = projectById(projectId); assert(canManage(p, u) || userId === u.id); assert(p.ownerId !== userId, 'O proprietário não pode ser removido.'); p.members = p.members.filter((m) => m.userId !== userId); save(); }
 export function cancelInvite(u, id) { const i = db.invites.find((x) => x.id === id); assert(canManage(projectById(i.projectId), u)); db.invites = db.invites.filter((x) => x.id !== id); save(); }
 
-export function updateProfile(u, { name, email }) {
+export function updateProfile(u, { name, email, phone, photo }) {
   email = email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('E-mail inválido.');
   if (!name.trim()) throw new Error('Informe seu nome.');
   if (db.users.some((x) => x.email === email && x.id !== u.id)) throw new Error('E-mail já em uso.');
-  const me = userById(u.id); me.name = name.trim(); me.email = email; save();
+  const me = userById(u.id); me.name = name.trim(); me.email = email;
+  if (phone !== undefined) me.phone = String(phone).slice(0, 30);
+  if (photo !== undefined) me.photo = photo; // data URL (prototype) — object storage in production
+  save();
 }
 export function changePassword(u, current, next) {
   const me = userById(u.id);
@@ -268,7 +277,7 @@ export function changePassword(u, current, next) {
   if (next.length < 6) throw new Error('A nova senha deve ter pelo menos 6 caracteres.');
   me.pass = fakeHash(next); save();
 }
-export function getPrefs(u) { return { theme: 'system', notifyDays: 2, emailNotif: true, pushNotif: true, ...(db.prefs[u.id] || {}) }; }
+export function getPrefs(u) { return { theme: 'system', lang: 'pt-BR', notifyDays: 2, emailNotif: true, pushNotif: true, ...(db.prefs[u.id] || {}) }; }
 export function setPrefs(u, patch) { db.prefs[u.id] = { ...getPrefs(u), ...patch }; save(); }
 
 // Admin
@@ -299,6 +308,7 @@ export function notifications(u) {
   myProjects(u).filter((p) => p.ownerId !== u.id).forEach((p) => {
     out.push({ id: `sh_${p.id}_${u.id}`, kind: 'share', projectId: p.id, title: 'Projeto compartilhado', text: `${userById(p.ownerId)?.name || 'Alguém'} compartilhou "${p.name}" com você (${ROLES[projectRole(p, u)]}).`, date: p.createdAt });
   });
+  (db.notices || []).filter((n) => n.userId === u.id || n.userId === '*').forEach((n) => out.push({ ...n, title: t(n.title, n.vars), text: t(n.text, n.vars) }));
   const dismissed = db.dismissedNotifs[u.id] || {};
   const read = db.readNotifs[u.id] || {};
   return out.filter((n) => !dismissed[n.id]).map((n) => ({ ...n, read: !!read[n.id] })).sort((a, b) => (a.read - b.read) || a.date.localeCompare(b.date));
