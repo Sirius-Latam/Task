@@ -1,0 +1,10 @@
+{
+  "name": "TaskOne",
+  "short_name": "TaskOne",
+  "description": "Gerenciador de projetos e tarefas",
+  "start_url": "./#/dashboard",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#5b5ff0",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

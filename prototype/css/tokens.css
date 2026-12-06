@@ -1,0 +1,120 @@
+/* =========================================================
+   TaskOne Design System — Tokens (v0.1)
+   Single source of truth for color, type, spacing, radius,
+   elevation and motion. Components consume roles, never hex.
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Brand ---- */
+  --brand-50:  #eef0ff;
+  --brand-100: #dfe2ff;
+  --brand-200: #c3c8ff;
+  --brand-400: #7b83f7;
+  --brand-500: #5b5ff0;   /* primary — "One Iris" */
+  --brand-600: #4a4cd8;
+  --brand-700: #3c3db3;
+  --accent-500: #ff7a59;  /* coral accent, used sparingly */
+
+  /* ---- Surfaces (light) ---- */
+  --bg:          #f5f6fa;
+  --surface-1:   #ffffff;   /* cards, panels, charts */
+  --surface-2:   #f0f1f6;   /* inputs, hover rows */
+  --surface-3:   #e6e8f0;   /* pressed, chips */
+  --border:      #e3e5ee;
+  --border-strong: #cfd2de;
+  --overlay:     rgba(16, 18, 35, 0.45);
+
+  /* ---- Text ---- */
+  --text-primary:   #14152b;
+  --text-secondary: #55576f;
+  --text-muted:     #8b8da3;
+  --text-on-brand:  #ffffff;
+  --link:           var(--brand-600);
+
+  /* ---- Status (reserved: always with icon + label) ---- */
+  --good:      #1f9d61;  --good-bg:     #e3f6ec;
+  --warning:   #b7791f;  --warning-bg:  #fdf3dc;
+  --serious:   #d9622b;  --serious-bg:  #fdebe1;
+  --critical:  #d63f45;  --critical-bg: #fde6e7;
+  --info:      var(--brand-600); --info-bg: var(--brand-50);
+
+  /* ---- Data viz (categorical, fixed order; validated slots 1-3) ---- */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --chart-grid: #eceef4;
+
+  /* ---- Typography ---- */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.9375rem; /* 15 — body */
+  --fs-lg: 1.125rem;  /* 18 */
+  --fs-xl: 1.375rem;  /* 22 — page title */
+  --fs-2xl: 1.75rem;  /* 28 — hero number */
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-tight: 1.25; --lh-normal: 1.5;
+
+  /* ---- Spacing (4px grid) ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+  /* ---- Radius ---- */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-full: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-1: 0 1px 2px rgba(20, 21, 43, 0.06), 0 1px 1px rgba(20, 21, 43, 0.04);
+  --shadow-2: 0 4px 16px rgba(20, 21, 43, 0.08);
+  --shadow-3: 0 16px 40px rgba(20, 21, 43, 0.18);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-500) 35%, transparent);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-fast: 120ms; --dur: 200ms;
+
+  /* ---- Layout ---- */
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+  --bottomnav-h: 64px;
+  --content-max: 1280px;
+}
+
+/* ---- Dark theme: selected values, not an automatic inversion ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          #0e0f1a;
+  --surface-1:   #171828;
+  --surface-2:   #1f2134;
+  --surface-3:   #2a2c44;
+  --border:      #2a2c42;
+  --border-strong: #3a3d5a;
+  --overlay:     rgba(0, 0, 0, 0.6);
+
+  --text-primary:   #eef0fb;
+  --text-secondary: #b3b6cf;
+  --text-muted:     #7d80a0;
+  --link:           var(--brand-400);
+
+  --brand-50:  #23244a;
+  --brand-100: #2c2e5c;
+
+  --good:     #3fcf8e;  --good-bg:     #143327;
+  --warning:  #f2b544;  --warning-bg:  #3a2e12;
+  --serious:  #f08a5d;  --serious-bg:  #3d2216;
+  --critical: #f2676c;  --critical-bg: #3d1b1e;
+  --info:     var(--brand-400);
+
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --chart-grid: #26283d;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
