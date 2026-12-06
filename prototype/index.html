@@ -14,12 +14,12 @@
   <link rel="stylesheet" href="css/app.css">
   <script>
     // Apply theme before first paint to avoid flash.
-    (function(){try{var d=JSON.parse(localStorage.getItem('taskone.proto.v1')||'{}');var s=localStorage.getItem('taskone.session.v1');var t=(d.prefs&&s&&d.prefs[s]&&d.prefs[s].theme)||'system';var dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light');}catch(e){}})();
+    (function(){try{var d=JSON.parse(localStorage.getItem('taskone.proto.v1')||'{}');var s=localStorage.getItem('taskone.session.v1');var t=(d.prefs&&s&&d.prefs[s]&&d.prefs[s].theme)||'system';var dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light');var l=(d.prefs&&s&&d.prefs[s]&&d.prefs[s].lang)||localStorage.getItem('taskone.lang');if(l)document.documentElement.lang=l;}catch(e){}})();
   </script>
 </head>
 <body>
   <div id="app" aria-live="polite"></div>
-  <noscript>O TaskOne precisa de JavaScript habilitado.</noscript>
+  <noscript>O TaskOne precisa de JavaScript habilitado. · TaskOne requires JavaScript. · TaskOne necesita JavaScript.</noscript>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

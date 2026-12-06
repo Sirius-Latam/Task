@@ -16,12 +16,19 @@ prototype/          Protótipo navegável (HTML/CSS/JS puro, sem build, sem depe
   js/store.js         "Backend" simulado: auth, permissões, CRUD, notificações, CSV (localStorage)
   js/ui.js            Ícones, modal, toast, gráficos SVG
   js/app.js           Roteador + 8 telas
+  js/i18n.js          Idiomas (pt-BR padrão, en, es) — js/locales/<código>.js
+  js/gateway.js       Gateway de pagamento SIMULADO (regras do Stripe test mode, webhooks HMAC)
+  js/billing.js       "Backend" de planos, assinaturas, faturas, webhooks, suporte, permissões admin
+  js/account.js       Área do cliente (#/account)
+  js/adminpanel.js    Painel administrativo (#/admin)
 docs/
   design-system.md    Design System documentado
   requisitos.md       Requisitos, regras de negócio e matriz de funcionalidades
+  v0.2.md             Idiomas, área do cliente, painel admin, planos e assinaturas (v0.2)
   infraestrutura.md   Verificação da infraestrutura da fábrica (seção 8 do briefing)
 tests/
   prototype.e2e.mjs   Testes E2E (Playwright) — 25 verificações, desktop + mobile
+  v02.e2e.mjs         Testes E2E v0.2 — 42 verificações
 ```
 
 ## Executar localmente
@@ -31,13 +38,15 @@ cd prototype && python3 -m http.server 8080
 # abrir http://localhost:8080
 ```
 
-Contas de demonstração (senha `demo123`): `admin@taskone.app` (administrador) e `ana@taskone.app` (usuária).
+Contas de demonstração (senha `demo123`): `admin@taskone.app` (administrador), `ana@taskone.app` (cliente Pro), `bruno@taskone.app` (cliente Equipe anual), `carla@taskone.app` (pagamento pendente). Cartões de teste em `docs/v0.2.md`.
 
 ## Testes
 
 ```bash
 npm i -D playwright && npx playwright install chromium
 BASE_URL=http://localhost:8080 node tests/prototype.e2e.mjs
+BASE_URL=http://localhost:8080 node tests/v02.e2e.mjs
+# CHROMIUM_PATH=/caminho/do/chrome para usar um Chromium já instalado
 ```
 
 ## Telas
