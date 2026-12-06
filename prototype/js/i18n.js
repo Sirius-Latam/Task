@@ -59,6 +59,15 @@ const PATTERNS = [
   ['projDone', /^(.+): (\d+)\/(\d+) concluídas$/],
   ['nTasks', /^(\d+) tarefas?$/],
   ['nMembers', /^(\d+) membro\(s\)$/],
+  ['hello', /^(Bom dia|Boa tarde|Boa noite), (.+)$/],
+  ['youHave', /^Você tem (\d+) tarefas abertas e (\d+) vencendo nesta semana\.$/],
+  ['ofTotal', /^de (\d+) no total$/],
+  ['xOfY', /^(\d+) de (\d+) tarefas$/],
+  ['ratio', /^(\d+)\/(\d+) tarefas$/],
+  ['roleFrom', /^(Proprietário|Editor|Leitor) · de (.+)$/],
+  ['membersOf', /^Membros de “(.+)”$/],
+  ['unread', /^(\d+) não lida\(s\) · alertas/],
+  ['lastSync', /^Última sincronização: (.+?)\. Dica do protótipo/],
 ];
 
 export function tr(text) {
