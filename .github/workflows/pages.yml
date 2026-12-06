@@ -1,4 +1,5 @@
 name: Publicar protótipo (GitHub Pages)
+# Publica a pasta prototype/ em https://sirius-latam.github.io/Task/ (Pages ativado com Source = GitHub Actions).
 on:
   push:
     branches: [main]
